@@ -5,13 +5,14 @@ import 'nextra-theme-docs/style.css'
 import { ReactNode } from 'react';
 import Image from 'next/image';
 import "./new_styles.css"
+import { Analytics } from "@vercel/analytics/next"
 
 
 export const metadata = {
   // Define your metadata here
 }
 
-const banner = <Banner storageKey="some-key">ForgeStack 1.3.0 is released 🎉</Banner>
+const banner = <Banner storageKey="some-key">ForgeStack 1.3.8 is released 🎉</Banner>
 const navbar = (
   <Navbar
     logo={<div className='main-logo'><Image src="/logo.png" alt='logo' height={40} width={40} /><b>ForgeStack</b></div>}
@@ -20,7 +21,7 @@ const navbar = (
 const footer = <Footer>MIT {new Date().getFullYear()} © ForgeStack.</Footer>
 
 // Define sidebar order
-const sidebarOrder = ["introduction", "getting-started", "usage" ,"templates"];
+const sidebarOrder = ["introduction", "getting-started", "usage", "templates"];
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
 
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           docsRepositoryBase="https://github.com/tmonga2208/forgestackdocs/tree/master"
           footer={footer}
         >
+          <Analytics />
           {children}
         </Layout>
       </body>

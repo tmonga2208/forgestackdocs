@@ -9,7 +9,7 @@ Each part of ForgeStack is intentional. The stack is opinionated about structure
 
 This is **not** an all-in-one, solves-everything-for-you template. We expect you to bring your own tools for things like state management, data fetching layers, and deployment strategies. We're not here to lock you into "one way" — we just want to give you a really good head start.
 We’ve built dozens of Firebase projects, large and small, and this stack reflects what we've learned (sometimes the hard way). `create-forgestack` is our way of helping you skip the grunt work and get straight to building.
-> Less time wiring up Databases, more time shipping features.
+> Less time wiring up databases, more time shipping features.
 
 
 ## Why Use ForgeStack?  
@@ -20,22 +20,28 @@ We’ve built dozens of Firebase projects, large and small, and this stack refle
 - **Custom Hooks** – Provides utility hooks for Firebase services, making integration easier.  
 - **Production-Ready** – A well-structured, scalable codebase designed for real-world applications.  
 
+
+<span style={{ color: 'darkgray' }}>
+  *Edit :- I originally started this project when Firebase Storage was free. Since Firebase has now moved storage behind a paid plan, I&apos;ve integrated ImageKit as well to handle uploads efficiently while keeping setup simple and costs manageable.*
+</span>
+
 ## Features  
 
 ### Authentication  
 Integrate Firebase Authentication easily using the `useAuth.ts` hook.  
 
 ### Database & Storage  
-Work with Firestore, Realtime Database, and Firebase Storage using helper hooks (`useDatabase.ts`, `useRealtimeDB.ts`, `useStorage.ts`).  
+Work with Firestore, Realtime Database, and Firebase Storage using helper hooks (`useDatabase.ts`, `useRealtimeDB.ts`, `useStorage.ts`, `useImageKit.ts`).  
 
 ### Theming  
 Supports dark mode using `next-themes`.  
 
 ## Who is ForgeStack for?  
 ForgeStack is ideal for:  
-- Developers building applications powered by Firebase.  
-- Teams looking for a pre-configured Next.js and Firebase setup.  
-- Anyone who needs a scalable, serverless architecture.  
+- Developers who want a ready-to-use Next.js + Firebase stack.
+- Makers who prefer focusing on features, not configuration.
+- Teams that need quick prototypes or production-ready apps with minimal setup.  
+- Anyone who values speed, simplicity, and scalability out of the box. 
 
 ## Next Steps  
 - [Getting Started →](./getting-started)  

@@ -2,20 +2,9 @@
 title: Add Data
 ---
 
-```
-const addData = async <T extends Record<string, unknown>>(collectionPath: string, data: T): Promise<FirebaseResult> => {
-  try {
-    const newDocRef = doc(collection(db, collectionPath)); 
-    await setDoc(newDocRef, data);
-    return { success: true };
-  } catch (error) {
-    return { success: false, error };
-  }
-};
-```
-This is The Code in The Template 
+# Adding Data to Firebase Firestore in ForgeStack
 
-Here is How To Use It
+To add data to Firebase Firestore Database in your ForgeStack application, you can use the `addData` function provided in the `useDatabase` hook. This function simplifies the process of writing data to your database.
 
 Example Usage:
 ```tsx
