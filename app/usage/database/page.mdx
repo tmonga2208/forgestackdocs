@@ -6,7 +6,7 @@ import { CodeBlock } from 'nextra/components'
 
 # Database in ForgeStack
 
-ForgeStack provides built-in support for Firebase Firestore, allowing you to easily perform type-safe database operations like adding, reading, and deleting documents.
+Firestore is where your data lives. ForgeStack gives you four small helpers for adding, reading and deleting documents, with types that actually mean something and results you can check instead of `try/catch` theatre.
 
 ---
 
@@ -23,7 +23,7 @@ The `useDB.ts` utility wraps common Firestore operations in functions that retur
 
 ---
 
-## Example
+## Example (the useful part)
 
 ```tsx
 import { useEffect, useState } from "react";
@@ -59,10 +59,10 @@ function Users() {
 await deleteData("users/user123");
 ```
 
-`addData` uses an auto-generated id for a collection path (`users`) and writes to the exact path when you give it a document path (`users/user123`).
+`addData` uses an auto-generated id for a collection path (`users`) and writes to the exact path when you give it a document path (`users/user123`). No surprise nested documents, no mysterious `undefined` keys.
 
 ## Features
 - `addData(collectionPath, data)` – add or overwrite a document; needs `createdAt`.
 - `getData(path)` and `getCollection(path)` – type-safe reads with `Date` values.
 - `deleteData(path)` – remove a document.
-- Works with the [`firestore.rules`](https://github.com/tmonga2208/create-forgestack/blob/main/src/template/firestore.rules) that the template starts with: only `users/[uid]` is open, so add rules for each new collection.
+- Works with the [`firestore.rules`](https://github.com/tmonga2208/create-forgestack/blob/main/src/template/firestore.rules) the template starts with: only `users/[uid]` is open. Open new collections deliberately. The rules are the bouncer; don't fall asleep at the door.

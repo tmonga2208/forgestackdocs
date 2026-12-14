@@ -6,7 +6,7 @@ import { CodeBlock } from 'nextra/components'
 
 # Realtime Database in ForgeStack
 
-ForgeStack supports Firebase Realtime Database with a clean, consistent API for performing operations like add, read, update, delete, and real-time subscriptions.
+Firebase Realtime Database is for when "eventually" makes you nervous. ForgeStack wraps add, read, update, delete and live subscriptions in one small helper with a consistent result shape.
 
 ---
 
@@ -16,7 +16,7 @@ This helper provides utility functions with a consistent `{ success, data?, erro
 
 ---
 
-## Example Usage
+## Example Usage (listen, don't poll)
 
 ```tsx
 import { database } from "@/lib/firebase";
@@ -53,4 +53,4 @@ const stop = subscribeToData<Session>(database, "sessions/session123", (data) =>
 stop();
 ```
 
-The [`presence-avatars` part](/usage/parts) uses `subscribeToData` for who's online and `onDisconnect` to mark people offline when they close the tab. Update `database.rules.json` for any new path you add — by default everything is denied except `users/[uid]`.
+The [`presence-avatars` part](/usage/parts) uses `subscribeToData` for who's online and `onDisconnect` to mark people offline when they close the tab — because ghosts in the "online" list are not a feature. Update `database.rules.json` for any new path you add. By default everything is denied except `users/[uid]`, which is a very reasonable default.

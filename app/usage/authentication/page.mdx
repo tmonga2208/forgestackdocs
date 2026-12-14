@@ -4,12 +4,12 @@ title: Authentication
 
 # Authentication in ForgeStack
 
-ForgeStack provides built-in support for Firebase Authentication, allowing you to easily manage user sign-in, sign-up, and authentication state.
+Firebase Auth is already wired up, so you can go back to building the actual app instead of building the login screen for the sixth time. Sign-in, sign-up and session state are handled. Your users get friendly messages instead of `auth/something-happened`.
 
 
 # Setting Up Firebase Authentication
 
-To get started with authentication in your ForgeStack application, ensure you have set up Firebase Authentication in your Firebase project:
+Five clicks in the Firebase console and you're done. No OAuth cryptography ritual required:
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
 2. Select your project.
 3. Navigate to the "Authentication" section and click on "Get Started".
@@ -43,7 +43,7 @@ export default function AuthExample(){
 
 ## Results and errors
 
-Every helper resolves to a result and never throws, so your forms can always tell people what went wrong:
+Every helper resolves to a result instead of throwing a tantrum, so your forms can always say something human:
 
 ```tsx
 import { handleSignIn } from "@/hooks/useAuth";
@@ -69,11 +69,11 @@ A failed result has `success: false`, `message` (a plain sentence for people), `
 
 ## Signed-in user
 
-`useUser()` gives `{ user, loading, setUser }`. `loading` is true until Firebase has said whether someone is signed in, so you can show a placeholder instead of flashing a Login button.
+`useUser()` gives `{ user, loading, setUser }`. `loading` is true until Firebase actually answers, so you can show a placeholder instead of briefly flashing a Login button at a signed-in user. Nobody enjoys that jump scare.
 
 ## Next Steps
 - [Database Integration](/usage/database)
 - [Storage Usage](/usage/storage)
 - [ForgeStack Parts](/usage/parts) — including `auth-card`, `auth-gate` and `user-menu`
 
-Now your app is ready to authenticate users seamlessly! 🚀
+Now go forth and authenticate responsibly. 🚀

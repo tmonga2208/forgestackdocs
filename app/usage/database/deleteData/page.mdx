@@ -4,7 +4,7 @@ title: Delete Data
 
 # Deleting a Firestore document
 
-`deleteData` from `@/hooks/useDB` deletes one document by its full path and returns `{ success, error? }`.
+`deleteData` from `@/hooks/useDB` deletes one document by its full path and returns `{ success, error? }`. There is no confirmation dialogue, so maybe don't call it in a loop on a Friday.
 
 ```tsx
 import { deleteData } from "@/hooks/useDB";

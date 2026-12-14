@@ -4,7 +4,7 @@ title: Storage
 
 # Storage in ForgeStack
 
-ForgeStack provides seamless integration with Firebase Storage and ImageKit for handling file uploads and storage in your Next.js applications. This guide will walk you through the setup and usage of these services within the ForgeStack framework.
+Files go in buckets. Buckets have rules. ForgeStack gives you Firebase Storage for the simple stuff and ImageKit for images, so you can pick based on your budget instead of your mood.
 
 ## Firebase Storage Setup
 
@@ -37,7 +37,7 @@ NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=your-imagekit-id
 IMAGEKIT_PRIVATE_KEY=your-imagekit-private-key
 ```
 
-Keep the private key without the `NEXT_PUBLIC_` prefix: anything starting with `NEXT_PUBLIC_` is sent to the browser, where anyone can read it. The key is only read in `src/lib/server/`, which the build refuses to bundle into browser code.
+Keep the private key **without** the `NEXT_PUBLIC_` prefix. Anything starting with `NEXT_PUBLIC_` is sent to the browser, where it becomes public information and a very bad story. The key is only read in `src/lib/server/`, which the build refuses to bundle into browser code. We tested that so you don't have to find out the hard way.
 
 ### How uploads work
 
@@ -88,4 +88,4 @@ import { Image } from "@imagekit/next";
 
 ## Conclusion
 
-With ForgeStack, integrating file storage and uploads is a breeze. By leveraging Firebase Storage and ImageKit, you can build powerful applications that handle media files efficiently. For more advanced usage and customization options, refer to the official documentation of [Firebase](https://firebase.google.com/docs/storage) and [ImageKit](https://imagekit.io/docs).
+Uploads are handled, keys stay on the server, and your users' avatars no longer live in `public/`. For the deeper magic, see the official docs for [Firebase](https://firebase.google.com/docs/storage) and [ImageKit](https://imagekit.io/docs). Then go make something.

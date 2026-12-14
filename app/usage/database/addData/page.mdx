@@ -4,7 +4,7 @@ title: Add Data
 
 # Adding data to Firestore
 
-`addData` comes from the template's `@/hooks/useDB`. It writes a document and returns `{ success, data?, error? }`.
+`addData` comes from the template's `@/hooks/useDB`. It writes a document, hands you the id, and returns `{ success, data?, error? }` instead of making you guess whether it worked.
 
 ```tsx
 import { addData } from "@/hooks/useDB";
@@ -21,4 +21,4 @@ else console.error(result.error);
 
 Pass a **collection** path (`users`, `posts/post-1/comments`) to get an auto-generated id, or a **document** path (`users/user123`) to write that exact document. `addData` uses `setDoc`, so writing an existing document overwrites it.
 
-Your `firestore.rules` still decide whether the write is allowed — the template starts with only `users/[uid]` open to its owner.
+Your `firestore.rules` still decide whether the write is allowed — the template starts with only `users/[uid]` open to its owner. A helper is not a security policy. We checked.

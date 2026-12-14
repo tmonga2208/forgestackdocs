@@ -4,11 +4,11 @@ title: AI Agents (MCP)
 
 # Use ForgeStack with AI Agents
 
-`create-forgestack` includes an [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server. Once it's connected, AI agents such as Claude Code, Claude Desktop, Cursor and VS Code can create ForgeStack projects for you and understand how they're built.
+`create-forgestack` ships an [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server. Connect it once and agents like Claude Code, Claude Desktop, Cursor and VS Code can create ForgeStack projects for you — and, more importantly, know where the hooks live so they don't "helpfully" invent a `useFirebaseThing` that doesn't exist.
 
 ## Connect the MCP server
 
-The server runs on your machine with `npx`, so there's nothing to host and nothing to pay for.
+The server runs locally via `npx`: nothing to host, nothing to configure, nothing to pay for. Your agent does the typing; you take the credit.
 
 ### Claude Code
 
@@ -68,13 +68,13 @@ Read-only. Returns the template's package versions, scripts, Firebase hooks, env
 
 ## Try it
 
-Once the server is connected, ask your agent something like:
+Once connected, ask your agent something like (yes, really):
 
 > Create a ForgeStack app called `notes-app` in my projects folder and install it.
 
 ## AGENTS.md in every project
 
-Each new project has an `AGENTS.md` at its root. Coding agents read it to learn the stack, the commands (`npm run dev`, `build`, `lint`), where the Firebase hooks are and the project's conventions.
+Each new project has an `AGENTS.md` at its root. Agents read it to learn the stack, the commands and where the Firebase hooks are. Think of it as a note pinned to the fridge for your robot roommate.
 
 ## Without MCP
 

@@ -5,9 +5,9 @@ description: Copy-and-paste Firebase components for create-forgestack apps, inst
 
 # ForgeStack Parts
 
-Parts are ready-made components built on the hooks in a `create-forgestack` app. They don't ship their own Firebase setup, auth or UI primitives: they import `useAuth`, `useDB`, `useRealtimeDB`, `useStorage`, `useUser` and the shadcn components your template already has.
+Parts are ready-made components built on the hooks your ForgeStack app already has. They don't bring their own Firebase setup, auth or UI kit — they just use `useAuth`, `useDB`, `useRealtimeDB`, `useStorage`, `useUser` and your shadcn components. No competing design systems, no second Firestore app having an identity crisis in your bundle.
 
-Start from a template app, then add parts to it:
+Start from a template app, then sprinkle parts into it like confetti (but useful):
 
 ```sh
 npx create-forgestack my-app
@@ -37,7 +37,7 @@ npx shadcn@latest add https://forgestack-components.vercel.app/r/comments.json
 npx shadcn@latest add @forgestack/poll-card
 ```
 
-Parts land in `src/components/<name>.tsx` (primitives go in `src/components/ui/`). Import them with `@/components/<name>`. Every part also accepts its own handlers, so you can swap in your own API or a mock in tests.
+Parts land in `src/components/<name>.tsx` (primitives go in `src/components/ui/`). Import with `@/components/<name>`. Every part takes its own handlers too, so you can swap in your API or a mock in tests — no "but it's hardcoded" surprises.
 
 ## Firebase blocks
 
@@ -58,7 +58,7 @@ Parts land in `src/components/<name>.tsx` (primitives go in `src/components/ui/`
 | [`activity-feed`](https://forgestack-components.vercel.app/parts/activity-feed) | A colour-coded timeline of recent events | `useDB` |
 | [`review-card`](https://forgestack-components.vercel.app/parts/review-card) | Live average, rating distribution and a review form | `useDB`, `useUser` |
 
-There are also ten primitives (`fire-button`, `keycap`, `copy-button`, `code-block`, `terminal`, `status-pill`, `stat-card`, `password-input`, `empty-state`, `grid-paper`) and two page sections (`pricing-table`, `dashboard-shell`). They don't need Firebase.
+There are also ten primitives (`fire-button`, `keycap`, `copy-button`, `code-block`, `terminal`, `status-pill`, `stat-card`, `password-input`, `empty-state`, `grid-paper`) and two page sections (`pricing-table`, `dashboard-shell`). They don't need Firebase, so you can use them in that other project you keep forgetting to rename.
 
 ## Example: live comments
 
@@ -96,7 +96,7 @@ export default function Survey() {
 
 The default poll doc is shaped `{ question, options: [{ id, label }], votes: { [uid]: optionId } }`. Because the vote is stored at `votes.<uid>`, one person gets one vote and can change it by tapping another option.
 
-## Security rules still matter
+## Security rules still matter (sorry)
 
 Parts read and write through your app, so Firestore, Storage and Realtime Database rules decide what's allowed. The template starts closed — only `users/[uid]` is open to its owner. Open each new path deliberately:
 
@@ -116,4 +116,4 @@ A few parts expect specific paths:
 - `upload-dropzone` writes where its `path` prop says; match that with `storage.rules`.
 - `profile-card` merges into `users/[uid]`, which the template already allows.
 
-Each part's page in the [catalog](https://forgestack-components.vercel.app) lists its props, data shape and the rules to update.
+Each part's page in the [catalog](https://forgestack-components.vercel.app) lists its props, data shape and the rules to update. Fifteen seconds of reading there can save you an afternoon of "why is this empty" staring.

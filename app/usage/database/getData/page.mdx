@@ -4,7 +4,7 @@ title: Get Data
 
 # Reading a Firestore document
 
-`getData` from `@/hooks/useDB` reads one document by its **full path**. It returns `{ success, data?, error? }`; `data` includes the document `id` and any `Timestamp` fields converted to JavaScript `Date`s.
+`getData` from `@/hooks/useDB` reads one document by its **full path** — not a vague hint, an actual path. It returns `{ success, data?, error? }`, gives you the `id`, and turns Firestore `Timestamp`s into plain JavaScript `Date`s so you can stop writing `.toDate()` everywhere.
 
 ```tsx
 import { getData } from "@/hooks/useDB";

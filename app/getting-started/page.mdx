@@ -4,22 +4,22 @@ title: Getting Started
 
 # Getting Started with ForgeStack
 
-Welcome to ForgeStack! This guide will help you set up and start using ForgeStack, a Firebase-focused stack template built with Next.js.
+Welcome to ForgeStack. This guide gets you from zero to a running Next.js + Firebase app with a minimum of ceremony and a maximum of "oh, it just works."
 
 ## Requirements
 
-- Node.js 22.12 or newer
-- A Firebase project ([Firebase Console](https://console.firebase.google.com/))
+- Node.js 22.12 or newer. If your Node is older, it's time to let it go.
+- A Firebase project ([Firebase Console](https://console.firebase.google.com/)). Free tier is fine; your ambition is not our problem.
 
 ## Installation
 
-To create a new project using ForgeStack, run:
+One command. No configuration summoning circle:
 
 ```sh
 npx create-forgestack my-app
 ```
 
-The CLI copies the template into `my-app` and then asks for your Firebase web app config. Press Enter to leave any value blank and fill it in later. Your answers are saved to `my-app/.env.local`.
+The CLI copies the template into `my-app`, then asks for your Firebase web config. Don't have it memorized? Press Enter and fill it in later. Your answers land in `my-app/.env.local`, which is git-ignored — unlike that one time you committed a key. We've all been there.
 
 Then install the dependencies:
 
@@ -44,9 +44,9 @@ yarn install
 | `-V`, `--version` | Prints the CLI version. |
 | `-h`, `--help` | Shows help. |
 
-The CLI won't write into a folder that already has files in it.
+The CLI won't write into a folder that already has files in it. Rude? No. Just avoiding a very bad afternoon.
 
-## What you get
+## What you get (a.k.a. what you don't have to build again)
 
 - Next.js 16 (App Router) with React 19 and TypeScript
 - Firebase 13: Auth, Firestore, Realtime Database and Storage
@@ -94,7 +94,7 @@ my-app/
 
 ## Environment Variables
 
-The CLI writes your Firebase config to `.env.local`. You can edit it at any time:
+The CLI writes your Firebase config to `.env.local`. Yes, these values are public by design. Firebase protects data with security rules, not by pretending the API key is a secret. Edit them any time:
 
 ```
 NEXT_PUBLIC_FIREBASE_API_KEY=your-api-key
@@ -141,7 +141,7 @@ yarn dev
 
 Your app will be available at `http://localhost:3000`.
 
-## Before you go live
+## Before you go live (the boring checklist that saves you)
 
 1. In Firebase **Authentication → Sign-in method**, turn on Email/Password and Google.
 2. Deploy the security rules that come with the project. They start closed and let each user reach only their own `users/{uid}` data:
@@ -158,9 +158,9 @@ Your app will be available at `http://localhost:3000`.
 
 ## Next Steps
 
-- Learn about [Authentication](/usage/authentication)
-- Explore [Database Integration](/usage/database)
-- Add ready-made [ForgeStack Parts](/usage/parts)
-- Let an AI agent build with ForgeStack: [AI Agents (MCP)](/ai-agents)
+- Learn about [Authentication](/usage/authentication) — stop hand-rolling login forms
+- Explore [Database Integration](/usage/database) — put data somewhere with rules
+- Add ready-made [ForgeStack Parts](/usage/parts) — copy, paste, look productive
+- Let an AI agent build with ForgeStack: [AI Agents (MCP)](/ai-agents) — delegate the typing
 
-Happy coding! 🚀
+Happy coding. Try not to ship a `console.log` with the private key. 🚀
