@@ -9,10 +9,11 @@ import { Analytics } from "@vercel/analytics/next"
 
 
 export const metadata = {
-  // Define your metadata here
+  title: "ForgeStack Docs",
+  description: "Docs for create-forgestack: a Next.js + Firebase starter with a CLI and an MCP server for AI agents.",
 }
 
-const banner = <Banner storageKey="some-key">ForgeStack 1.3.8 is released 🎉</Banner>
+const banner = <Banner storageKey="forgestack-2.2.0">ForgeStack 2.2.0: Next.js 16 template and an MCP server for AI agents 🎉</Banner>
 const navbar = (
   <Navbar
     logo={<div className='main-logo'><Image src="/logo.png" alt='logo' height={40} width={40} /><b>ForgeStack</b></div>}
@@ -21,7 +22,7 @@ const navbar = (
 const footer = <Footer>MIT {new Date().getFullYear()} © ForgeStack.</Footer>
 
 // Define sidebar order
-const sidebarOrder = ["introduction", "getting-started", "usage", "templates"];
+const sidebarOrder = ["introduction", "getting-started", "ai-agents", "usage", "templates"];
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
 

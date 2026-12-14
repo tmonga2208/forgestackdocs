@@ -21,13 +21,15 @@ ImageKit is a powerful image optimization and transformation service. To integra
 
 1. Sign up for an account at [ImageKit](https://imagekit.io/).
 2. Create a new project and obtain your API keys.
-3. Configure your ImageKit settings in the `.env` file:
+3. Configure your ImageKit settings in the `.env.local` file:
 
 ```plaintext
 NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=your-imagekit-endpoint
 NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY=your-imagekit-public-key
-NEXT_PUBLIC_IMAGEKIT_PRIVATE_KEY=your-imagekit-private-key
+IMAGEKIT_PRIVATE_KEY=your-imagekit-private-key
 ```
+
+Keep the private key without the `NEXT_PUBLIC_` prefix. Anything starting with `NEXT_PUBLIC_` is sent to the browser, where anyone can read it. Without it, `useImageKit` uploads through the `/api/upload` route, which reads `IMAGEKIT_PRIVATE_KEY` on the server.
 
 ## File Uploads
 
