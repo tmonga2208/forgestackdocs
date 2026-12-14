@@ -1,0 +1,90 @@
+---
+title: AI Agents (MCP)
+---
+
+# Use ForgeStack with AI Agents
+
+`create-forgestack` includes an [MCP (Model Context Protocol)](https://modelcontextprotocol.io) server. Once it's connected, AI agents such as Claude Code, Claude Desktop, Cursor and VS Code can create ForgeStack projects for you and understand how they're built.
+
+## Connect the MCP server
+
+The server runs on your machine with `npx`, so there's nothing to host and nothing to pay for.
+
+### Claude Code
+
+```sh
+claude mcp add forgestack -- npx -y create-forgestack --mcp
+```
+
+### Claude Desktop, Cursor and other MCP clients
+
+Add this to your client's MCP config (for Claude Desktop: `claude_desktop_config.json`, for Cursor: `.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "forgestack": {
+      "command": "npx",
+      "args": ["-y", "create-forgestack", "--mcp"]
+    }
+  }
+}
+```
+
+### VS Code
+
+Add this to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "forgestack": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "create-forgestack", "--mcp"]
+    }
+  }
+}
+```
+
+## Tools
+
+### `create_forgestack_project`
+
+Creates a new ForgeStack project.
+
+| Input | Required | Description |
+| --- | --- | --- |
+| `name` | Yes | Folder name, e.g. `my-app`. Letters, numbers, `.`, `-` and `_` only. |
+| `parentDirectory` | No | Absolute path of the folder to create the project in. Defaults to the folder the server runs in. |
+| `firebase` | No | Firebase web config: `apiKey`, `authDomain`, `databaseURL`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`. Saved to `.env.local`. |
+| `install` | No | Run `npm install` after creating the project. Defaults to `false`. |
+
+Firebase values that aren't given are taken from any `NEXT_PUBLIC_FIREBASE_*` environment variables where the server runs, and left blank otherwise. The tool won't write into a folder that already has files in it.
+
+### `get_forgestack_template_info`
+
+Read-only. Returns the template's package versions, scripts, Firebase hooks, environment variables and the `AGENTS.md` guide, so an agent knows how to work in the project.
+
+## Try it
+
+Once the server is connected, ask your agent something like:
+
+> Create a ForgeStack app called `notes-app` in my projects folder and install it.
+
+## AGENTS.md in every project
+
+Each new project has an `AGENTS.md` at its root. Coding agents read it to learn the stack, the commands (`npm run dev`, `build`, `lint`), where the Firebase hooks are and the project's conventions.
+
+## Without MCP
+
+Agents can also run the CLI directly. `--skip-firebase` turns off the questions, and the Firebase values come from environment variables:
+
+```sh
+NEXT_PUBLIC_FIREBASE_API_KEY=... NEXT_PUBLIC_FIREBASE_PROJECT_ID=... \
+  npx create-forgestack my-app --skip-firebase
+```
+
+## llms.txt
+
+These docs are also summarised for language models at [`/llms.txt`](/llms.txt).
