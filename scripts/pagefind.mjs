@@ -1,57 +1,71 @@
-// Build the Pagefind search index after `next build`.
-// Locally the prerendered pages are in .next/server/app. On Vercel, Next 16's build adapter
-// puts them somewhere else under .next, so find the folder that holds the home page
-// (index.html) and index from there, keeping page URLs the same as on the live site.
-// Never fail the build because of search: warn and exit 0 instead.
-import { existsSync, readdirSync, statSync, cpSync, mkdirSync } from "node:fs";
-import { join, relative } from "node:path";
-import { spawnSync } from "node:child_process";
+// Build the Pagefind search index from the MDX pages in app/, before `next build`.
+// Indexing Next's build output doesn't work on Vercel: Next 16's build adapter stores
+// prerendered pages under hashed folders and collects public/ before a postbuild step runs.
+// Building from the sources keeps page URLs right and puts the index in public/ in time.
+import { readdirSync, readFileSync, statSync, rmSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { createIndex, close } from "pagefind";
 
-function htmlFiles(dir, out = []) {
+const APP_DIR = "app";
+const OUT_DIR = "public/_pagefind";
+
+function mdxPages(dir, out = []) {
   for (const entry of readdirSync(dir)) {
-    if (entry === "node_modules" || entry === "cache") continue;
     const p = join(dir, entry);
-    if (statSync(p).isDirectory()) htmlFiles(p, out);
-    else if (entry.endsWith(".html")) out.push(p);
+    if (statSync(p).isDirectory()) mdxPages(p, out);
+    else if (entry === "page.mdx") out.push(p);
   }
   return out;
 }
 
-function pickSite() {
-  if (!existsSync(".next")) return null;
-  const files = htmlFiles(".next");
-  console.log(`[pagefind] ${files.length} HTML files under .next`);
-  // Folders that hold the home page, ranked by how many pages sit under them.
-  const roots = files
-    .filter((f) => f.endsWith("/index.html"))
-    .map((f) => f.slice(0, -"/index.html".length))
-    .map((dir) => ({ dir, pages: files.filter((f) => f.startsWith(dir + "/")).length }))
-    .sort((a, b) => b.pages - a.pages);
-  for (const r of roots) console.log(`[pagefind] candidate ${r.dir} (${r.pages} pages)`);
-  return roots[0]?.dir ?? null;
-}
+const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const slug = (s) =>
+  s.toLowerCase().trim().replace(/[`*_~[\]()]/g, "").replace(/[^\p{L}\p{N}\s-]/gu, "").replace(/\s+/g, "-");
+// Inline markdown to plain text: links keep their words, formatting marks go.
+const inline = (s) => s.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "");
 
-const site = pickSite();
-if (!site) {
-  console.warn("[pagefind] No prerendered home page found, skipping the search index.");
-  process.exit(0);
-}
-console.log(`[pagefind] Indexing ${relative(".", site)}`);
-
-const result = spawnSync("npx", ["pagefind", "--site", site, "--output-path", "public/_pagefind"], {
-  stdio: "inherit",
-  shell: process.platform === "win32",
-});
-if (result.status !== 0) {
-  console.warn("[pagefind] Pagefind failed, skipping the search index.");
-  process.exit(0);
-}
-
-// If the deployment's static files were already collected, copy the index in as well.
-for (const staticDir of [".vercel/output/static", "/vercel/output/static"]) {
-  if (existsSync(staticDir)) {
-    mkdirSync(join(staticDir, "_pagefind"), { recursive: true });
-    cpSync("public/_pagefind", join(staticDir, "_pagefind"), { recursive: true });
-    console.log(`[pagefind] Copied the index to ${staticDir}/_pagefind`);
+function toHtml(source) {
+  const text = source.replace(/^---\n[\s\S]*?\n---\n/, "");
+  let title = (source.match(/^title:\s*(.+)$/m) || [])[1]?.trim();
+  const html = [];
+  let inCode = false;
+  let code = [];
+  for (const raw of text.split("\n")) {
+    const line = raw.trimEnd();
+    if (line.trim().startsWith("```")) {
+      if (inCode) html.push(`<pre>${escape(code.join("\n"))}</pre>`);
+      inCode = !inCode;
+      code = [];
+      continue;
+    }
+    if (inCode) { code.push(line); continue; }
+    if (/^\s*(import|export)\s/.test(line)) continue;
+    const stripped = line.replace(/<[^>]+>/g, "").replace(/\{[^}]*\}/g, "").trim();
+    if (!stripped) continue;
+    const h = stripped.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      const words = inline(h[2]).trim();
+      if (!title && h[1].length === 1) title = words;
+      html.push(`<h${h[1].length} id="${slug(words)}">${escape(words)}</h${h[1].length}>`);
+    } else {
+      html.push(`<p>${escape(inline(stripped.replace(/^[-*>|]\s*/, "")))}</p>`);
+    }
   }
+  return { title, body: html.join("\n") };
 }
+
+const pages = mdxPages(APP_DIR);
+const { index } = await createIndex({ forceLanguage: "en" });
+for (const file of pages) {
+  const route = relative(APP_DIR, file).split(sep).slice(0, -1).join("/");
+  const url = "/" + route;
+  const { title, body } = toHtml(readFileSync(file, "utf8"));
+  const content = `<html lang="en"><head><title>${escape(title ?? route)}</title></head><body><main data-pagefind-body>${body}</main></body></html>`;
+  const { errors } = await index.addHTMLFile({ url, content });
+  if (errors.length) console.warn(`[pagefind] ${url}:`, errors.join("; "));
+}
+rmSync(OUT_DIR, { recursive: true, force: true });
+const { errors } = await index.writeFiles({ outputPath: OUT_DIR });
+if (errors.length) console.warn("[pagefind]", errors.join("; "));
+console.log(`[pagefind] Indexed ${pages.length} pages into ${OUT_DIR}`);
+await close();

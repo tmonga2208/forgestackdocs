@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "postbuild": "node scripts/pagefind.mjs"
+    "prebuild": "node scripts/pagefind.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^1.5.0",
