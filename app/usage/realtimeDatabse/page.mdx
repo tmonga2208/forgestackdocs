@@ -54,9 +54,11 @@ await updateData<Session>(db, "sessions/session123", {
 // Delete a session
 await deleteData(db, "sessions/session123");
 
-// Subscribe to session changes
-subscribeToData<Session | null>(db, "sessions/session123", (data) => {
+// Subscribe to session changes. Keep the returned function and call it to stop listening
+// (in React, return it from useEffect so it runs on unmount).
+const stop = subscribeToData<Session | null>(db, "sessions/session123", (data) => {
   console.log("Live session update:", data);
 });
+stop();
 
 ```

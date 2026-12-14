@@ -13,7 +13,14 @@ To use Firebase Storage, you need to set up your Firebase project and configure 
 1. Go to the [Firebase Console](https://console.firebase.google.com/).
 2. Create a new project or select an existing one.
 3. Navigate to the "Storage" section and click on "Get Started".
-4. Set up the storage rules according to your application's needs.
+4. Deploy the `storage.rules` that come with your project: `npx firebase-tools deploy --only storage`. They let each signed-in user write images (up to 4 MB) under `users/{uid}/` and nothing else.
+
+```tsx
+import { storage, uploadFile } from "@/hooks/useStorage";
+
+const result = await uploadFile(storage, `users/${user.uid}/avatar`, file, (percent) => setProgress(percent));
+if (result.success) console.log("Download URL:", result.data);
+```
 
 ## ImageKit Setup
 
@@ -24,12 +31,19 @@ ImageKit is a powerful image optimization and transformation service. To integra
 3. Configure your ImageKit settings in the `.env.local` file:
 
 ```plaintext
-NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=your-imagekit-endpoint
-NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY=your-imagekit-public-key
+NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=your-imagekit-id
 IMAGEKIT_PRIVATE_KEY=your-imagekit-private-key
 ```
 
-Keep the private key without the `NEXT_PUBLIC_` prefix. Anything starting with `NEXT_PUBLIC_` is sent to the browser, where anyone can read it. Without it, `useImageKit` uploads through the `/api/upload` route, which reads `IMAGEKIT_PRIVATE_KEY` on the server.
+Keep the private key without the `NEXT_PUBLIC_` prefix: anything starting with `NEXT_PUBLIC_` is sent to the browser, where anyone can read it. The key is only read in `src/lib/server/`, which the build refuses to bundle into browser code.
+
+### How uploads work
+
+- `useImageKit().sendData(file)` posts to `/api/upload`, and `fetchPhotos()` reads `/api/images`. Both run on your server with the private key.
+- Both need a signed-in user. The hook sends the user's Firebase ID token, and the server checks it against Google's public keys (no service account needed). Without it the routes answer 401.
+- Each user's files go to `/users/<uid>` in ImageKit, and `fetchPhotos()` lists only that folder.
+- Uploads must be JPEG, PNG, WebP, GIF or AVIF and at most 4 MB (change this in `src/lib/upload-rules.ts`).
+- Both calls resolve to `{ success: true, data }` or `{ success: false, error }`, where `error.message` is safe to show.
 
 ## File Uploads
 
@@ -38,6 +52,12 @@ To use this hook in your components:
 
 ```tsx
 const imagekit = useImageKit();
+
+const onUpload = async (file: File) => {
+  const result = await imagekit.sendData(file);
+  if (result.success) console.log("Uploaded:", result.data.url);
+  else setError(result.error.message);
+};
 
   useEffect(() => {
     const handleFetchPhotos = async () => {
