@@ -1,35 +1,42 @@
 // Build the Pagefind search index after `next build`.
-// Locally the prerendered HTML is in .next/server/app. On Vercel, Next 16's build adapter
-// can place it elsewhere, so look in each known spot and use the first one that has HTML.
+// Locally the prerendered pages are in .next/server/app. On Vercel, Next 16's build adapter
+// puts them somewhere else under .next, so find the folder that holds the home page
+// (index.html) and index from there, keeping page URLs the same as on the live site.
 // Never fail the build because of search: warn and exit 0 instead.
 import { existsSync, readdirSync, statSync, cpSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const candidates = [".next/server/app", ".vercel/output/static", ".next"];
-
-function countHtml(dir) {
-  let n = 0;
+function htmlFiles(dir, out = []) {
   for (const entry of readdirSync(dir)) {
     if (entry === "node_modules" || entry === "cache") continue;
     const p = join(dir, entry);
-    const s = statSync(p);
-    if (s.isDirectory()) n += countHtml(p);
-    else if (entry.endsWith(".html")) n++;
+    if (statSync(p).isDirectory()) htmlFiles(p, out);
+    else if (entry.endsWith(".html")) out.push(p);
   }
-  return n;
+  return out;
 }
 
-const found = candidates
-  .filter((d) => existsSync(d))
-  .map((d) => ({ dir: d, html: countHtml(d) }));
-console.log("[pagefind] HTML files found:", found.map((f) => `${f.dir}=${f.html}`).join(", ") || "none");
+function pickSite() {
+  if (!existsSync(".next")) return null;
+  const files = htmlFiles(".next");
+  console.log(`[pagefind] ${files.length} HTML files under .next`);
+  // Folders that hold the home page, ranked by how many pages sit under them.
+  const roots = files
+    .filter((f) => f.endsWith("/index.html"))
+    .map((f) => f.slice(0, -"/index.html".length))
+    .map((dir) => ({ dir, pages: files.filter((f) => f.startsWith(dir + "/")).length }))
+    .sort((a, b) => b.pages - a.pages);
+  for (const r of roots) console.log(`[pagefind] candidate ${r.dir} (${r.pages} pages)`);
+  return roots[0]?.dir ?? null;
+}
 
-const site = found.find((f) => f.html > 0)?.dir;
+const site = pickSite();
 if (!site) {
-  console.warn("[pagefind] No prerendered HTML found, skipping the search index.");
+  console.warn("[pagefind] No prerendered home page found, skipping the search index.");
   process.exit(0);
 }
+console.log(`[pagefind] Indexing ${relative(".", site)}`);
 
 const result = spawnSync("npx", ["pagefind", "--site", site, "--output-path", "public/_pagefind"], {
   stdio: "inherit",
@@ -40,9 +47,11 @@ if (result.status !== 0) {
   process.exit(0);
 }
 
-// On Vercel the static files are already collected by now, so copy the index in as well.
-if (existsSync(".vercel/output/static")) {
-  mkdirSync(".vercel/output/static/_pagefind", { recursive: true });
-  cpSync("public/_pagefind", ".vercel/output/static/_pagefind", { recursive: true });
-  console.log("[pagefind] Copied the index to .vercel/output/static/_pagefind");
+// If the deployment's static files were already collected, copy the index in as well.
+for (const staticDir of [".vercel/output/static", "/vercel/output/static"]) {
+  if (existsSync(staticDir)) {
+    mkdirSync(join(staticDir, "_pagefind"), { recursive: true });
+    cpSync("public/_pagefind", join(staticDir, "_pagefind"), { recursive: true });
+    console.log(`[pagefind] Copied the index to ${staticDir}/_pagefind`);
+  }
 }
