@@ -26,13 +26,14 @@ import { handleGoogleAuth, handleLogout } from "@/hooks/useAuth";
 import { useUser } from "@/context/usercontext";
 
 export default function AuthExample(){
-  const { user } = useUser();
+  const { user, loading } = useUser();
+  if (loading) return null;
   return (
     <div>
       {user ? (
-        <button onClick={handleLogout}>Logout</button>
+        <button onClick={() => handleLogout()}>Logout</button>
       ) : (
-        <button onClick={handleGoogleAuth}>Sign in with Google</button>
+        <button onClick={() => handleGoogleAuth()}>Sign in with Google</button>
       )}
     </div>
   );
@@ -40,10 +41,35 @@ export default function AuthExample(){
 
 ```
 
-## Features of `useAuth.ts`
-- **Google Authentication** – Sign in with Google using Firebase.
-- **User Authentication Handling** – Supports email/password sign-in and sign-up.
-- **Sign-Out Support** – Allows users to log out easily.
+## Results and errors
+
+Every helper resolves to a result and never throws, so your forms can always tell people what went wrong:
+
+```tsx
+import { handleSignIn } from "@/hooks/useAuth";
+
+const result = await handleSignIn(email, password);
+if (result.success) {
+  console.log("Signed in as", result.data.uid);
+} else {
+  setError(result.message); // "That email and password don't match an account."
+  console.log(result.code); // "auth/invalid-credential"
+}
+```
+
+| Helper | Resolves to |
+| --- | --- |
+| `handleSignIn(email, password)` | `data` is the Firebase `User` |
+| `handleSignUp(email, password, displayName?)` | `data` is the new `User`; the display name is set when given |
+| `handleGoogleAuth()` | `data` is the `User` (popup sign-in) |
+| `handleResetPassword(email)` | sends Firebase's password reset email |
+| `handleLogout()` | signs out |
+
+A failed result has `success: false`, `message` (a plain sentence for people), `code` (the Firebase code, e.g. `auth/email-already-in-use`) and the original `error`. If the Firebase values are missing, the code is `auth/not-configured`.
+
+## Signed-in user
+
+`useUser()` gives `{ user, loading, setUser }`. `loading` is true until Firebase has said whether someone is signed in, so you can show a placeholder instead of flashing a Login button.
 
 ## Next Steps
 - [Database Integration](/usage/database)

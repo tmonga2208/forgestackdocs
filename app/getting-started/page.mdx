@@ -8,7 +8,7 @@ Welcome to ForgeStack! This guide will help you set up and start using ForgeStac
 
 ## Requirements
 
-- Node.js 20.9 or newer
+- Node.js 22.12 or newer
 - A Firebase project ([Firebase Console](https://console.firebase.google.com/))
 
 ## Installation
@@ -52,7 +52,10 @@ The CLI won't write into a folder that already has files in it.
 - Firebase 13: Auth, Firestore, Realtime Database and Storage
 - Tailwind CSS v4 and shadcn/ui
 - Light and dark mode
-- ESLint (`npm run lint`)
+- ImageKit uploads through server routes (the private key never reaches the browser)
+- Firebase security rules (`firestore.rules`, `storage.rules`, `database.rules.json`)
+- Security headers, SEO metadata, `robots.txt`, `sitemap.xml`, error and 404 pages
+- Vitest + Testing Library, ESLint, Prettier and a GitHub Actions workflow
 - `AGENTS.md`, a guide for AI coding agents working in the project
 
 ## Project Structure
@@ -61,20 +64,33 @@ After installation, your project will have the following structure:
 
 ```plaintext
 my-app/
-├── public/          # Static assets
+├── .github/workflows/ci.yml  # Lint, format, typecheck, test and build on every push
+├── public/                   # Static assets
 ├── src/
-│   ├── app/         # Next.js App Router
-│   ├── components/  # Reusable UI components
-│   ├── context/     # User/Theme Contexts
-│   ├── hooks/       # Custom Firebase hooks
-│   ├── lib/         # Configuration files
-├── .env.local       # Your Firebase config (not committed)
-├── AGENTS.md        # Notes for AI coding agents
-├── next.config.ts   # Next.js configuration
-├── package.json     # Project dependencies
-├── components.json  # Shadcn/UI component registry
-└── README.md        # Project documentation
+│   ├── app/                  # App Router pages, error/404 pages, robots.txt, sitemap.xml
+│   │   └── api/              # /api/upload and /api/images (ImageKit, server-side)
+│   ├── components/           # UI components (shadcn/ui in components/ui)
+│   ├── context/              # User, theme and ImageKit providers
+│   ├── hooks/                # Firebase and ImageKit helpers
+│   └── lib/                  # Firebase setup and env checks; lib/server is server-only
+├── firestore.rules           # Firestore rules (also storage.rules, database.rules.json)
+├── firebase.json             # Lets the Firebase CLI deploy the rules
+├── .env.example              # Every environment variable, documented
+├── .env.local                # Your values (not committed)
+├── AGENTS.md                 # Notes for AI coding agents
+├── next.config.ts            # Next.js config with security headers
+└── README.md                 # Project documentation
 ```
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Dev server on http://localhost:3000 |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run check` | Lint, typecheck and tests together |
+| `npm test` | Vitest |
+| `npm run format` | Prettier |
 
 ## Environment Variables
 
@@ -90,19 +106,24 @@ NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your-sender-id
 NEXT_PUBLIC_FIREBASE_APP_ID=your-app-id
 ```
 
-For image uploads with ImageKit, add these too. Keep the private key without the `NEXT_PUBLIC_` prefix so it stays on the server and is never sent to the browser:
+It also has these, which you can fill in when you need them:
 
 ```
-NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=your-imagekit-endpoint
-NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY=your-imagekit-public-key
+# Public URL of your site, for metadata, sitemap.xml and robots.txt (Vercel fills it in for you)
+NEXT_PUBLIC_SITE_URL=https://example.com
+
+# Optional ImageKit uploads. The private key is server-only: never add NEXT_PUBLIC_ to it.
+NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT=your-imagekit-id
 IMAGEKIT_PRIVATE_KEY=your-imagekit-private-key
 ```
+
+Every variable is listed with a comment in `.env.example`.
 
 <span style={{ color: 'darkgray' , marginTop: '10px', display: 'block' }}>
 *Note: To get your environment variables, visit the [Firebase Console](https://console.firebase.google.com/u/0/) and [ImageKit Dashboard](https://imagekit.io/dashboard/).*
 </span>
 
-`npm run build` needs the Firebase values filled in. With blank values the build stops with `auth/invalid-api-key`.
+Blank Firebase values don't break the build: `npm run build` prints a warning, the page shows a notice listing what's missing, and the auth helpers return "Firebase isn't set up yet" instead of crashing. Sign-in and data work once the values are in.
 
 ## Running the Development Server
 
@@ -119,6 +140,21 @@ yarn dev
 ```
 
 Your app will be available at `http://localhost:3000`.
+
+## Before you go live
+
+1. In Firebase **Authentication → Sign-in method**, turn on Email/Password and Google.
+2. Deploy the security rules that come with the project. They start closed and let each user reach only their own `users/{uid}` data:
+
+   ```sh
+   npx firebase-tools login
+   npx firebase-tools use --add
+   npx firebase-tools deploy --only firestore:rules,storage,database
+   ```
+
+3. Add your domain in **Authentication → Settings → Authorized domains**.
+4. Add the variables from `.env.example` to your host (on Vercel: Project → Settings → Environment Variables).
+5. Run `npm run check` and `npm run build` locally, or let the included GitHub Actions workflow do it on every push.
 
 ## Next Steps
 

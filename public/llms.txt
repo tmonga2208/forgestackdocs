@@ -2,7 +2,7 @@
 
 > create-forgestack is a CLI and MCP server that scaffolds a Next.js 16 + Firebase 13 + Tailwind CSS v4 + shadcn/ui project with custom Firebase hooks, light/dark theming and an AGENTS.md for coding agents. MIT licensed. npm: create-forgestack. Source: https://github.com/tmonga2208/create-forgestack
 
-Create a project: `npx create-forgestack my-app` (asks for the Firebase config and writes .env.local). Non-interactive: add `--skip-firebase`; NEXT_PUBLIC_FIREBASE_* environment variables are used if set. MCP server: `npx -y create-forgestack --mcp` with tools `create_forgestack_project` and `get_forgestack_template_info`. Requires Node.js 20.9+.
+Create a project: `npx create-forgestack my-app` (asks for the Firebase config and writes .env.local). Non-interactive: add `--skip-firebase`; NEXT_PUBLIC_FIREBASE_* environment variables are used if set. MCP server: `npx -y create-forgestack --mcp` with tools `create_forgestack_project` and `get_forgestack_template_info`. Requires Node.js 22.12+. New projects build without Firebase values (warning + setup notice), keep the ImageKit private key server-side, and include `npm run check` (lint, typecheck, Vitest).
 
 ## Docs
 
