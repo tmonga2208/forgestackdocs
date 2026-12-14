@@ -1,0 +1,7 @@
+{
+  "authentication": "Authentication",
+  "database": "Firestore Database",
+  "realtimeDatabse": "Realtime Database",
+  "storage": "Storage & Uploads",
+  "parts": "ForgeStack Parts"
+}

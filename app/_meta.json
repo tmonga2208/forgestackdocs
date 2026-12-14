@@ -2,5 +2,6 @@
   "introduction": { "title": "Introduction" },
   "getting-started": { "title": "Getting Started" },
   "ai-agents": { "title": "AI Agents (MCP)" },
-  "authentication": { "title": "Authentication" }
+  "usage": { "title": "Usage" },
+  "templates": { "title": "Templates" }
 }

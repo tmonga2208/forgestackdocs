@@ -2,14 +2,23 @@
 title: Add Data
 ---
 
-# Adding Data to Firebase Firestore in ForgeStack
+# Adding data to Firestore
 
-To add data to Firebase Firestore Database in your ForgeStack application, you can use the `addData` function provided in the `useDatabase` hook. This function simplifies the process of writing data to your database.
+`addData` comes from the template's `@/hooks/useDB`. It writes a document and returns `{ success, data?, error? }`.
 
-Example Usage:
 ```tsx
-await addData<User>("users", {
-            name: name,
-            email: email,
+import { addData } from "@/hooks/useDB";
+
+const result = await addData<{ name: string; email: string }>("users", {
+  name: "Ada",
+  email: "ada@example.com",
+  createdAt: new Date(), // required; converted to a Firestore Timestamp
 });
+
+if (result.success) console.log("Created", result.data.id);
+else console.error(result.error);
 ```
+
+Pass a **collection** path (`users`, `posts/post-1/comments`) to get an auto-generated id, or a **document** path (`users/user123`) to write that exact document. `addData` uses `setDoc`, so writing an existing document overwrites it.
+
+Your `firestore.rules` still decide whether the write is allowed — the template starts with only `users/[uid]` open to its owner.

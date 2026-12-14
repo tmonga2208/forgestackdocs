@@ -1,0 +1,119 @@
+---
+title: ForgeStack Parts
+description: Copy-and-paste Firebase components for create-forgestack apps, installed with the shadcn CLI.
+---
+
+# ForgeStack Parts
+
+Parts are ready-made components built on the hooks in a `create-forgestack` app. They don't ship their own Firebase setup, auth or UI primitives: they import `useAuth`, `useDB`, `useRealtimeDB`, `useStorage`, `useUser` and the shadcn components your template already has.
+
+Start from a template app, then add parts to it:
+
+```sh
+npx create-forgestack my-app
+cd my-app
+npm install
+```
+
+Browse every part with a live preview at [forgestack-components.vercel.app](https://forgestack-components.vercel.app).
+
+## Install a part
+
+Each part is a shadcn registry item. Add one by URL, or register the whole collection once:
+
+```sh
+npx shadcn@latest add https://forgestack-components.vercel.app/r/comments.json
+```
+
+```json
+{
+  "registries": {
+    "@forgestack": "https://forgestack-components.vercel.app/r/{name}.json"
+  }
+}
+```
+
+```sh
+npx shadcn@latest add @forgestack/poll-card
+```
+
+Parts land in `src/components/<name>.tsx` (primitives go in `src/components/ui/`). Import them with `@/components/<name>`. Every part also accepts its own handlers, so you can swap in your own API or a mock in tests.
+
+## Firebase blocks
+
+| Part | What it does | Built on |
+| --- | --- | --- |
+| [`auth-card`](https://forgestack-components.vercel.app/parts/auth-card) | Sign in, sign up, Google and password reset with plain-English errors | `useAuth`, `useDB`, `useUser` |
+| [`auth-gate`](https://forgestack-components.vercel.app/parts/auth-gate) | Renders content only for signed-in users | `useUser` |
+| [`upload-dropzone`](https://forgestack-components.vercel.app/parts/upload-dropzone) | Drag-and-drop uploads with progress and size limits | `useStorage`, `useImageKit` |
+| [`waitlist-form`](https://forgestack-components.vercel.app/parts/waitlist-form) | One sign-up per email address | `useDB` |
+| [`live-list`](https://forgestack-components.vercel.app/parts/live-list) | A list kept live from Firestore or Realtime Database | `useDB`, `useRealtimeDB` |
+| [`user-menu`](https://forgestack-components.vercel.app/parts/user-menu) | Avatar, name and Sign out | `useUser`, `useAuth` |
+| [`comments`](https://forgestack-components.vercel.app/parts/comments) | Live comment thread with avatars, times and a composer | `useDB` (`addData`, `onSnapshot`) |
+| [`profile-card`](https://forgestack-components.vercel.app/parts/profile-card) | Edit display name and avatar, in Auth and `users/[uid]` | `useAuth`, `useDB`, `useStorage`, `useUser` |
+| [`poll-card`](https://forgestack-components.vercel.app/parts/poll-card) | Live result bars, one changeable vote per user | `useDB`, `useUser` |
+| [`notification-bell`](https://forgestack-components.vercel.app/parts/notification-bell) | Unread count and dropdown with mark-as-read | `useDB`, `useUser` |
+| [`presence-avatars`](https://forgestack-components.vercel.app/parts/presence-avatars) | "Who's online" avatars that clear on disconnect | `useRealtimeDB`, `useUser` |
+| [`reaction-bar`](https://forgestack-components.vercel.app/parts/reaction-bar) | Emoji reactions with live counts, one per person | `useDB`, `useUser` |
+| [`activity-feed`](https://forgestack-components.vercel.app/parts/activity-feed) | A colour-coded timeline of recent events | `useDB` |
+| [`review-card`](https://forgestack-components.vercel.app/parts/review-card) | Live average, rating distribution and a review form | `useDB`, `useUser` |
+
+There are also ten primitives (`fire-button`, `keycap`, `copy-button`, `code-block`, `terminal`, `status-pill`, `stat-card`, `password-input`, `empty-state`, `grid-paper`) and two page sections (`pricing-table`, `dashboard-shell`). They don't need Firebase.
+
+## Example: live comments
+
+```tsx
+"use client";
+
+import { Comments } from "@/components/comments";
+
+export default function Post({ postId }: { postId: string }) {
+  return <Comments path={`posts/${postId}/comments`} placeholder="Join the conversation…" />;
+}
+```
+
+The default `onSend` calls `addData(path, …)` as the signed-in user, with `uid`, `author`, `photoURL`, `text` and `createdAt`. Pass `onSend`, `subscribe` or `user` to change any of that.
+
+## Example: a poll with your own data shape
+
+```tsx
+"use client";
+
+import { PollCard } from "@/components/poll-card";
+
+export default function Survey() {
+  return (
+    <PollCard
+      path="polls/welcome"
+      onVote={(optionId) => fetch("/api/vote", {
+        method: "POST",
+        body: JSON.stringify({ optionId }),
+      })}
+    />
+  );
+}
+```
+
+The default poll doc is shaped `{ question, options: [{ id, label }], votes: { [uid]: optionId } }`. Because the vote is stored at `votes.<uid>`, one person gets one vote and can change it by tapping another option.
+
+## Security rules still matter
+
+Parts read and write through your app, so Firestore, Storage and Realtime Database rules decide what's allowed. The template starts closed — only `users/[uid]` is open to its owner. Open each new path deliberately:
+
+```text
+// firestore.rules — allow comments on posts, and only their author to delete them
+match /posts/{postId}/comments/{commentId} {
+  allow read: if request.auth != null;
+  allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+  allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+}
+```
+
+A few parts expect specific paths:
+
+- `notification-bell` reads `users/[uid]/notifications` and writes `read: true` on a notice.
+- `presence-avatars` reads and writes `presence/[uid]` in Realtime Database; `publishPresence` uses `onDisconnect` so a closed tab shows as offline.
+- `upload-dropzone` writes where its `path` prop says; match that with `storage.rules`.
+- `profile-card` merges into `users/[uid]`, which the template already allows.
+
+Each part's page in the [catalog](https://forgestack-components.vercel.app) lists its props, data shape and the rules to update.

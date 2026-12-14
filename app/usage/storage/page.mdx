@@ -22,6 +22,8 @@ const result = await uploadFile(storage, `users/${user.uid}/avatar`, file, (perc
 if (result.success) console.log("Download URL:", result.data);
 ```
 
+The [`upload-dropzone` part](/usage/parts) wraps this with drag-and-drop, progress and size limits.
+
 ## ImageKit Setup
 
 ImageKit is a powerful image optimization and transformation service. To integrate ImageKit with your ForgeStack application:

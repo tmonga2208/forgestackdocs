@@ -1,3 +1,25 @@
 ---
 title: Get Data
 ---
+
+# Reading a Firestore document
+
+`getData` from `@/hooks/useDB` reads one document by its **full path**. It returns `{ success, data?, error? }`; `data` includes the document `id` and any `Timestamp` fields converted to JavaScript `Date`s.
+
+```tsx
+import { getData } from "@/hooks/useDB";
+
+type Profile = { displayName: string; email: string; createdAt: Date };
+
+const result = await getData<Profile>("users/user123");
+
+if (result.success && result.data) {
+  console.log(result.data.displayName, result.data.createdAt);
+} else if (!result.data) {
+  console.log("No such document");
+} else {
+  console.error(result.error);
+}
+```
+
+To read a whole collection, use [`getCollection`](../#example) from the same hook. Both calls run in the browser with the signed-in user's credentials, so Firestore rules still apply.

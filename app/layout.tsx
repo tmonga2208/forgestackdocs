@@ -13,7 +13,7 @@ export const metadata = {
   description: "Docs for create-forgestack: a Next.js + Firebase starter with a CLI and an MCP server for AI agents.",
 }
 
-const banner = <Banner storageKey="forgestack-2.2.0">ForgeStack 2.2.0: Next.js 16 template and an MCP server for AI agents 🎉</Banner>
+const banner = <Banner storageKey="forgestack-2.4.0">ForgeStack 2.4.0: production-ready template, 14 Firebase parts and an MCP server 🎉</Banner>
 const navbar = (
   <Navbar
     logo={<div className='main-logo'><Image src="/logo.png" alt='logo' height={40} width={40} /><b>ForgeStack</b></div>}

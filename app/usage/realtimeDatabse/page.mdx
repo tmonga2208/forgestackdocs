@@ -12,53 +12,45 @@ ForgeStack supports Firebase Realtime Database with a clean, consistent API for 
 
 ## Using the `useRealtimeDB.ts`
 
-This helper provides utility functions to interact with the Realtime Database using a consistent `FirebaseResult` response format.
+This helper provides utility functions with a consistent `{ success, data?, error? }` result. Pass the `database` instance from `@/lib/firebase` — the functions don't create their own.
 
 ---
 
 ## Example Usage
 
 ```tsx
+import { database } from "@/lib/firebase";
 import {
-  db,
   addData,
   getData,
-  deleteData,
   updateData,
+  deleteData,
   subscribeToData,
-} from "@/hooks/realtimeDatabase";
+} from "@/hooks/useRealtimeDB";
 
+type Session = { userId: string; active: boolean };
 
-interface Session {
-  userId: string;
-  active: boolean;
-}
-
-// Add a session
-await addData<Session>(db, "sessions/session123", {
+// Write a value at a path.
+await addData<Session>(database, "sessions/session123", {
   userId: "user001",
   active: true,
 });
 
-// Get a session
-const result = await getData<Session>(db, "sessions/session123");
-if (result.success && result.data) {
-  console.log("Session data:", result.data);
-}
+// Read it once.
+const result = await getData<Session>(database, "sessions/session123");
+if (result.success && result.data) console.log("Session:", result.data);
 
-// Update a session
-await updateData<Session>(db, "sessions/session123", {
-  active: false,
-});
+// Patch some fields.
+await updateData<Session>(database, "sessions/session123", { active: false });
 
-// Delete a session
-await deleteData(db, "sessions/session123");
+// Remove it.
+await deleteData(database, "sessions/session123");
 
-// Subscribe to session changes. Keep the returned function and call it to stop listening
-// (in React, return it from useEffect so it runs on unmount).
-const stop = subscribeToData<Session | null>(db, "sessions/session123", (data) => {
+// Listen for changes. Call the returned function on unmount.
+const stop = subscribeToData<Session>(database, "sessions/session123", (data) => {
   console.log("Live session update:", data);
 });
 stop();
-
 ```
+
+The [`presence-avatars` part](/usage/parts) uses `subscribeToData` for who's online and `onDisconnect` to mark people offline when they close the tab. Update `database.rules.json` for any new path you add — by default everything is denied except `users/[uid]`.

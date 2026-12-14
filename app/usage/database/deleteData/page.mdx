@@ -2,25 +2,17 @@
 title: Delete Data
 ---
 
-```
-const deleteData = async (path: string): Promise<FirebaseResult> => {
-  try {
-    await deleteDoc(doc(db, path));
-    return { success: true };
-  } catch (error) {
-    return { success: false, error };
-  }
-};
-```
+# Deleting a Firestore document
 
-This is Code
+`deleteData` from `@/hooks/useDB` deletes one document by its full path and returns `{ success, error? }`.
 
-To Use It
-
-Example Usage:
 ```tsx
-const handleDelete = (uid: string) => {
-        deleteData(`users/${uid}`);
-        fetchData();
+import { deleteData } from "@/hooks/useDB";
+
+async function removePost(uid: string, postId: string) {
+  const result = await deleteData(`users/${uid}/posts/${postId}`);
+  if (!result.success) console.error(result.error);
 }
 ```
+
+The write is governed by `firestore.rules`. The template's `users/[uid]` rule allows an owner to delete their own profile document; add rules for any other path you let users delete from.

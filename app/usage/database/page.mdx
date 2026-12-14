@@ -19,52 +19,50 @@ To get started with Firestore in your ForgeStack application, ensure you have se
 
 ## Using the `useDatabase.ts`
 
-The `useDatabase.ts` utility wraps common Firestore operations in simplified, reusable functions that return consistent results with success, data, or error fields.
+The `useDB.ts` utility wraps common Firestore operations in functions that return a consistent `{ success, data?, error? }` result. Firestore `Timestamp` values come back as JavaScript `Date`s.
 
 ---
 
 ## Example
 
 ```tsx
-import { addData, getData, deleteData } from "@/hooks/useDatabase";
+import { useEffect, useState } from "react";
+import { addData, getData, getCollection, deleteData } from "@/hooks/useDB";
 
-interface User {
-  name: string;
-  email: string;
-}
+type User = { name: string; email: string };
 
-// Add a user
+// Add a user. `createdAt` is required; the hook converts Dates to Firestore Timestamps.
 await addData<User>("users", {
-            name: "name",
-            email: "email",
+  name: "Ada",
+  email: "ada@example.com",
+  createdAt: new Date(),
 });
 
-// Get a user
-const result = await getData<User>("users/user123");
-if (result.success && result.data) {
-  console.log("User email:", result.data.email);
+// Get one document by its full path.
+const result = await getData<User & { createdAt: Date }>("users/user123");
+if (result.success && result.data) console.log("User email:", result.data.email);
+
+// Get a whole collection.
+function Users() {
+  const [users, setUsers] = useState<(User & { id: string })[]>([]);
+
+  useEffect(() => {
+    getCollection<User>("users").then((res) => {
+      if (res.success) setUsers(res.data ?? []);
+    });
+  }, []);
+
+  return <ul>{users.map((u) => <li key={u.id}>{u.name}</li>)}</ul>;
 }
 
-//Get All Users (From Firestore)
-useEffect(() => {
-        const fetchData = async () => {
-            const result = await getCollection<User[]>("users");
-            if (result.success) {
-                setList(result.data);
-            } else {
-                console.error(result.error);
-            }
-        };
-        fetchData();
-    }, []); 
-
-// Delete a user
+// Delete a document.
 await deleteData("users/user123");
-
 ```
 
+`addData` uses an auto-generated id for a collection path (`users`) and writes to the exact path when you give it a document path (`users/user123`).
+
 ## Features
-- Add or update Firestore documents with addData
-- Fetch documents with type safety using getData
-- Delete documents with deleteData
-- Integrates smoothly with ForgeStack authentication
+- `addData(collectionPath, data)` – add or overwrite a document; needs `createdAt`.
+- `getData(path)` and `getCollection(path)` – type-safe reads with `Date` values.
+- `deleteData(path)` – remove a document.
+- Works with the [`firestore.rules`](https://github.com/tmonga2208/create-forgestack/blob/main/src/template/firestore.rules) that the template starts with: only `users/[uid]` is open, so add rules for each new collection.
